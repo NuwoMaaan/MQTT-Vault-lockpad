@@ -4,6 +4,8 @@ from schemas.constants import Topics
 from utils.signal_utils import shutdown_flag
 from app.MqttApp import MQTTApp
 from services.control_computer.ControlComputerService import ControlComputerService
+from app.connections import ConnectionPool
+import json
 
 
 class MQTTControlComputerApp(MQTTApp):
@@ -11,7 +13,8 @@ class MQTTControlComputerApp(MQTTApp):
         super().__init__(id)
         self.data = ControlDataGenerator(id)
         self.service = ControlComputerService()
-        
+        self.conn_pool = ConnectionPool()
+
     def publish(self, client: mqtt_client): 
         try:
             while not shutdown_flag.is_set():
@@ -23,6 +26,11 @@ class MQTTControlComputerApp(MQTTApp):
     def subscribe(self, client: mqtt_client):
         def on_message(client, userdata, msg):
             print(f"Received: {msg.payload.decode()}\n\r from {msg.topic}\n\r")
+            msg_data = json.loads(msg.payload.decode())
+            client_id = msg_data.get("id")
+
+            if not self.conn_pool.check_connection(client_id):
+                self.conn_pool.add_connection(client_id)
             self.service.detection_mechanism(msg, client, self.data.lock_data, self.id)
             self.service.ble_data_handler(msg, client)
 

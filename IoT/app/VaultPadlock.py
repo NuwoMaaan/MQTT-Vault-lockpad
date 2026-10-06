@@ -25,7 +25,7 @@ class MQTTPadlockApp(MQTTApp):
                     client.publish(Topics.status, padlock_status_data)
                 if padlock_metric_data is not None:
                     client.publish(Topics.metrics, padlock_metric_data)
-                time.sleep(20)
+                time.sleep(10)
         except KeyboardInterrupt:
             print('programmed stopped')
 
