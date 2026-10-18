@@ -4,6 +4,7 @@ from utils.signal_utils import shutdown_flag
 from services.vault_padlock.VaultPadlockService import VaultPadlockService
 from app.MqttApp import MQTTApp
 import time
+import sys
 
 
 class MQTTPadlockApp(MQTTApp):
@@ -40,12 +41,15 @@ class MQTTPadlockApp(MQTTApp):
         client.on_message = on_message
 
             
-def main():
-    app = MQTTPadlockApp(id="vault_lock_01")
+def main(id: str):
+    app = MQTTPadlockApp(id=id)
     app.service.retrieve_ble_data(app.client, app.host_topic)
     app.service.start_ble(app.client)
     app.service.cli_access(app.client, app.passcode)
     app.run(app.service.ble_device.ble_proc)
 
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) != 2:
+        print("Usage: uv run -m app.VaultPadlock <padlock_id>")
+        sys.exit(1)
+    main(sys.argv[1])

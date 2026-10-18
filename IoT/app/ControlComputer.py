@@ -4,7 +4,7 @@ from schemas.constants import Topics
 from utils.signal_utils import shutdown_flag
 from app.MqttApp import MQTTApp
 from services.control_computer.ControlComputerService import ControlComputerService
-from app.connections import ConnectionPool
+from services.control_computer.connections import ConnectionPool
 import json
 
 
@@ -33,6 +33,7 @@ class MQTTControlComputerApp(MQTTApp):
                 self.conn_pool.add_connection(client_id)
             self.service.detection_mechanism(msg, client, self.data.lock_data, self.id)
             self.service.ble_data_handler(msg, client)
+            # print(f"Active Connections: {list(self.conn_pool.connections.keys())}")
 
         client.subscribe(Topics.status)                              
         client.subscribe(Topics.metrics)
